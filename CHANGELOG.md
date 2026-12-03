@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.2
+
+### Video tiles
+
+Video files now show a real picture in the gallery. Before, a video tile showed only its file type.
+
+- A video tile shows a poster, or else the video's first frame. It also shows a play mark and the duration.
+- With a mouse, the video plays muted while the pointer rests on the tile. Never under reduced motion.
+- The lightbox plays videos with the browser's controls.
+- New option `videoPoster`: a field name (an `upload` or `relationship` field, or a `text` field with a URL), or a function `({ doc, payload }) => url`. It runs on the server. See the README.
+- The tiles stay light: a tile loads only when it comes near the screen, at most three videos load at once, and a tile loads only the metadata and one frame. After that it holds no video connection.
+
+### Development
+
+- The dev app sets `videoPoster` to a picture with the same base name as the video.
+- Tests for the poster lookup, the load queue, the duration format and the server render of a video tile.
+
 ## 0.3.1
 
 ### Fix
