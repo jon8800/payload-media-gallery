@@ -87,6 +87,21 @@ const buildConfigWithMemoryDB = async () => {
     plugins: [
       mediaGalleryPlugin({
         collectionSlug: 'media',
+        // A video's poster is a picture with the same base name: clip.mp4 -> clip.jpg.
+        // Videos without one show their first frame.
+        videoPoster: async ({ doc, payload }) => {
+          const base = String(doc.filename ?? '').replace(/\.[^.]+$/, '')
+          if (!base) return null
+          const { docs } = await payload.find({
+            collection: 'media',
+            where: { filename: { in: ['jpg', 'jpeg', 'png', 'webp'].map((ext) => `${base}.${ext}`) } },
+            depth: 0,
+            limit: 1,
+            pagination: false,
+          })
+          const poster = docs[0]
+          return poster?.sizes?.thumbnail?.url || poster?.url
+        },
       }),
     ],
     secret: process.env.PAYLOAD_SECRET || 'test-secret_key',

@@ -1,9 +1,10 @@
 import type { Plugin } from 'payload'
 import type { MediaGalleryPluginOptions } from './types.js'
 import { deleteEndpoint, GALLERY_MARKER } from './endpoints/delete.js'
+import { VIDEO_POSTER_KEY } from './videoPosters.js'
 
 export function mediaGalleryPlugin(options: MediaGalleryPluginOptions): Plugin {
-  const { collectionSlug } = options
+  const { collectionSlug, videoPoster } = options
 
   return (incomingConfig) => {
     const collections = (incomingConfig.collections || []).map((collection) => {
@@ -17,6 +18,8 @@ export function mediaGalleryPlugin(options: MediaGalleryPluginOptions): Plugin {
         custom: {
           ...collection.custom,
           [GALLERY_MARKER]: true,
+          // Server only: the list view reads it to find video posters.
+          ...(videoPoster ? { [VIDEO_POSTER_KEY]: videoPoster } : {}),
         },
         admin: {
           ...collection.admin,

@@ -9,6 +9,7 @@ import {
   formatDate,
   formatType,
   isImage,
+  isVideo,
   LIGHTBOX_SLUG,
   type MediaDoc,
 } from './internal.js'
@@ -161,6 +162,16 @@ function MediaLightboxComponent({
                 alt={activeDoc.alt || activeDoc.filename || ''}
                 className="media-lightbox__image"
                 onLoad={(e) => e.currentTarget.classList.add('media-lightbox__image--loaded')}
+              />
+            ) : isVideo(activeDoc.mimeType) && activeDoc.url ? (
+              <video
+                key={activeDoc.id}
+                // The first frame, full size. The gallery poster is a small cropped thumbnail.
+                src={`${activeDoc.url}#t=0.1`}
+                className="media-lightbox__video"
+                controls
+                playsInline
+                preload="metadata"
               />
             ) : (
               <div className="media-lightbox__file-placeholder">

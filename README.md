@@ -5,6 +5,7 @@ A [Payload CMS](https://payloadcms.com) 3.x plugin that replaces the default tab
 **Features**
 
 - Responsive grid of thumbnails for any upload collection
+- Video tiles show a poster or the first frame, a play mark and the duration, and play muted on hover
 - Lightbox modal with keyboard navigation (←/→, Esc) and per-page paging
 - Drag-and-drop bulk upload (anywhere on the gallery surface)
 - Metadata sidebar with filename, format, size, dimensions, dates
@@ -71,6 +72,57 @@ This also runs automatically on `next dev` and `next build`.
 | Option | Type | Required | Description |
 | --- | --- | --- | --- |
 | `collectionSlug` | `string` | yes | The slug of the upload collection the gallery should replace the default list for. |
+| `videoPoster` | `string \| ({ doc, payload }) => string \| null` | no | The poster picture for video tiles. A field name, or a function that returns a URL. See [Video tiles](#video-tiles). |
+
+## Video tiles
+
+A video tile shows a real picture of the video, a play mark and the video's duration.
+
+- **Poster.** When the `videoPoster` option finds a poster for the video, the tile shows it.
+- **First frame.** Without a poster, the tile shows the frame at 0.1 seconds.
+- **Hover.** With a mouse, the video plays muted while the pointer rests on the tile. It stops when the pointer leaves. It never plays when the user asks for reduced motion.
+- **Lightbox.** The lightbox plays the video with the browser's controls.
+
+The tiles stay light on long pages:
+
+- A tile loads nothing until it comes near the screen.
+- At most three videos load at the same time. A tile that scrolls away before its turn drops out of the line.
+- A tile loads only the video's metadata and one frame (`preload="metadata"`). It draws the frame into a canvas, then removes the video element. An idle tile holds no video connection.
+
+### The `videoPoster` option
+
+Give a field name, or a function. The plugin looks up posters on the server, once for each video on the current gallery page. A failed lookup only means the tile shows the first frame.
+
+**A field.** A top-level `upload` or `relationship` field points at the poster document. The tile uses its `thumbnail` size, then `thumbnailURL`, then `url`. The plugin reads all posters on a page in one query. A `text` field that holds a URL works too.
+
+```ts
+mediaGalleryPlugin({
+  collectionSlug: 'media',
+  videoPoster: 'poster', // { name: 'poster', type: 'upload', relationTo: 'media' }
+})
+```
+
+**A function.** It gets the video document (depth 0) and `payload`, and returns a URL, or `null` for none. This example uses a picture with the same base name as the video (`clip.mp4` gets `clip.jpg`):
+
+```ts
+mediaGalleryPlugin({
+  collectionSlug: 'media',
+  videoPoster: async ({ doc, payload }) => {
+    const base = String(doc.filename ?? '').replace(/\.[^.]+$/, '')
+    if (!base) return null
+    const { docs } = await payload.find({
+      collection: 'media',
+      where: { filename: { in: ['jpg', 'jpeg', 'png', 'webp'].map((ext) => `${base}.${ext}`) } },
+      depth: 0,
+      limit: 1,
+      pagination: false,
+    })
+    return docs[0]?.sizes?.thumbnail?.url || docs[0]?.url
+  },
+})
+```
+
+The option stays on the server. It is stored in the collection's `custom` data, which Payload never sends to the browser.
 
 ## Theming
 

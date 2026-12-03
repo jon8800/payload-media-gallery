@@ -18,9 +18,11 @@ const COOKIE_MAX_AGE = 60 * 60 * 24 * 365 // 1 year
 interface Props extends ListViewClientProps {
   /** Resolved server-side from cookie or preference. Used when URL has no `?view=`. */
   initialMode?: Mode
+  /** Poster URLs for video documents, keyed by document ID. Resolved server-side. */
+  videoPosters?: Record<string, string>
 }
 
-export default function MediaGalleryListView({ initialMode = 'grid', ...props }: Props) {
+export default function MediaGalleryListView({ initialMode = 'grid', videoPosters, ...props }: Props) {
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
@@ -69,7 +71,7 @@ export default function MediaGalleryListView({ initialMode = 'grid', ...props }:
         />,
         ...(props.beforeActions ?? []),
       ]}
-      Table={isGrid ? <MediaGalleryView {...props} /> : props.Table}
+      Table={isGrid ? <MediaGalleryView {...props} videoPosters={videoPosters} /> : props.Table}
     />
   )
 }

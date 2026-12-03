@@ -1,5 +1,7 @@
 import { cookies } from 'next/headers'
+import type { Payload } from 'payload'
 
+import { resolveVideoPosters } from '../videoPosters.js'
 import MediaGalleryListView from './MediaGalleryListView.js'
 
 // Payload's RenderServerComponent merges serverProps into our props when it
@@ -116,6 +118,14 @@ export default async function MediaGalleryListViewServer(props: Record<string, u
     clientProps[key] = props[key]
   }
 
-  // @ts-expect-error — clientProps shape matches ListViewClientProps after filtering
-  return <MediaGalleryListView {...clientProps} initialMode={initialMode} />
+  const videoPosters = await resolveVideoPosters({
+    collectionConfig: props.collectionConfig as Parameters<typeof resolveVideoPosters>[0]['collectionConfig'],
+    docs: (props.data as { docs?: unknown[] } | undefined)?.docs,
+    payload: props.payload as Payload | undefined,
+  })
+
+  return (
+    // @ts-expect-error — clientProps shape matches ListViewClientProps after filtering
+    <MediaGalleryListView {...clientProps} initialMode={initialMode} videoPosters={videoPosters} />
+  )
 }

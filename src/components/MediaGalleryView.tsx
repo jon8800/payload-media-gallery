@@ -19,7 +19,12 @@ import { MediaGalleryCard } from './MediaGalleryCard.js'
 import { MediaLightbox } from './MediaLightbox.js'
 import { LIGHTBOX_SLUG, type MediaDoc } from './internal.js'
 
-function MediaGalleryInner({ collectionSlug }: ListViewClientProps) {
+interface Props extends ListViewClientProps {
+  /** Poster URLs for video documents, keyed by document ID. */
+  videoPosters?: Record<string, string>
+}
+
+function MediaGalleryInner({ collectionSlug, videoPosters }: Props) {
   const { data } = useListQuery()
   const router = useRouter()
   const { openModal } = useModal()
@@ -143,6 +148,7 @@ function MediaGalleryInner({ collectionSlug }: ListViewClientProps) {
               index={index}
               isSelected={selected.get(doc.id) === true}
               isInDrawer={isInDrawer}
+              poster={videoPosters?.[String(doc.id)]}
               onClick={handleCardClick}
               onSelectionToggle={handleSelectionToggle}
             />
@@ -163,7 +169,7 @@ function MediaGalleryInner({ collectionSlug }: ListViewClientProps) {
   )
 }
 
-export default function MediaGalleryView(props: ListViewClientProps) {
+export default function MediaGalleryView(props: Props) {
   return (
     <BulkUploadProvider>
       <MediaGalleryInner {...props} />

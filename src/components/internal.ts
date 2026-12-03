@@ -26,6 +26,20 @@ export function isImage(mimeType?: string | null): boolean {
   return !!mimeType?.startsWith('image/')
 }
 
+export function isVideo(mimeType?: string | null): boolean {
+  return !!mimeType?.startsWith('video/')
+}
+
+/** `0:07`, `12:30`, `1:02:03`. Empty for a missing or broken duration. */
+export function formatDuration(seconds?: number | null): string {
+  if (seconds == null || !Number.isFinite(seconds) || seconds < 0) return ''
+  const total = Math.round(seconds)
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
+  const s = String(total % 60).padStart(2, '0')
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`
+}
+
 export function formatBytes(bytes?: number | null): string {
   if (bytes == null) return ''
   if (bytes === 0) return '0 B'

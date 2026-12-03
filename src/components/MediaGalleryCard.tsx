@@ -1,13 +1,16 @@
 'use client'
 
 import React from 'react'
-import { formatBytes, formatType, isImage, type MediaDoc } from './internal.js'
+import { formatBytes, formatType, isImage, isVideo, type MediaDoc } from './internal.js'
+import { VideoTile } from './VideoTile.js'
 
 interface Props {
   doc: MediaDoc
   index: number
   isSelected: boolean
   isInDrawer: boolean
+  /** Poster URL for a video document. */
+  poster?: string
   onClick: (index: number, doc: MediaDoc) => void
   onSelectionToggle: (id: number) => void
 }
@@ -17,6 +20,7 @@ function MediaGalleryCardComponent({
   index,
   isSelected,
   isInDrawer,
+  poster,
   onClick,
   onSelectionToggle,
 }: Props) {
@@ -55,6 +59,8 @@ function MediaGalleryCardComponent({
             alt={doc.alt || doc.filename || ''}
             loading="lazy"
           />
+        ) : isVideo(mime) && doc.url ? (
+          <VideoTile url={doc.url} poster={poster} alt={doc.alt || doc.filename || ''} />
         ) : (
           <div className="media-gallery__file-icon">
             <span>{mime?.split('/')[1]?.toUpperCase() || 'FILE'}</span>
